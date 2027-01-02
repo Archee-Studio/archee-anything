@@ -56,23 +56,26 @@ Open mechanical registry built with Next.js App Router (static export to `./dist
 
 ## Map of `src/components`
 
-| Component              | Job                                               |
-| ---------------------- | ------------------------------------------------- |
-| `RegistryProvider`     | shared live registry fetch state across routes    |
-| `SiteHeader`           | top navigation bar with active-route highlighting |
-| `AnalyticsBeacon`      | mounts Cloudflare beacon after hydration          |
-| `ClientAppRouter`      | SPA fallback router for `/@owner` and aliases     |
-| `ExploreView`          | public design gallery with facets and search      |
-| `UsersView`            | creator directory (`/users`)                      |
-| `ProfileView`          | creator profile and repo grid (`/@owner`)         |
-| `ShareView`            | `.arcl` draft editor and CLI command builder      |
-| `SyncView`             | GitHub repository preview, sync and connections   |
-| `RepoView`             | repository details and private fork action        |
-| `CatalogWorkbenchView` | part cards and live parametric canvas workbench   |
-| `SealView`             | Ed25519 QR seal verification result               |
-| `ArclCodeBlock`        | React JSX syntax-highlighted `.arcl` viewer       |
-| `PartThumbSvg`         | React SVG part thumbnail                          |
-| `QrCodeSvg`            | React SVG QR code renderer                        |
+| Component              | Job                                                 |
+| ---------------------- | --------------------------------------------------- |
+| `RegistryProvider`     | shared live registry fetch state across routes      |
+| `SiteHeader`           | top navigation bar with active-route & theme toggle |
+| `ThemeToggle`          | persisted light/dark theme switcher                 |
+| `OwnerAvatar`          | deterministic initials avatar for creator handles   |
+| `Icons`                | shared inline SVG icons (repo, code, issue, PR)     |
+| `AnalyticsBeacon`      | mounts Cloudflare beacon after hydration            |
+| `ClientAppRouter`      | SPA fallback router for `/@owner` and aliases       |
+| `ExploreView`          | public design gallery with facets and search        |
+| `UsersView`            | creator directory (`/users`)                        |
+| `ProfileView`          | creator profile and repo grid (`/@owner`)           |
+| `ShareView`            | `.arcl` draft editor and CLI command builder        |
+| `SyncView`             | GitHub repository preview, sync and connections     |
+| `RepoView`             | repo tabs, file-first `.arcl`, fork, issue report   |
+| `CatalogWorkbenchView` | part cards and live parametric canvas workbench     |
+| `SealView`             | Ed25519 QR seal verification result                 |
+| `ArclCodeBlock`        | React JSX syntax-highlighted `.arcl` viewer         |
+| `PartThumbSvg`         | React SVG part thumbnail                            |
+| `QrCodeSvg`            | React SVG QR code renderer                          |
 
 ## Docs
 

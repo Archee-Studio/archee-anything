@@ -7,7 +7,7 @@ Anything is a static-exported Next.js App Router + React 19 open mechanical regi
 - `/` and `/explore` (alias `/browse`): public design gallery filterable by machine type, part kind, verification tier, source format, and query.
 - `/users` (alias `/creators`): creator directory with aggregate repository, star, install, and proof counts.
 - `/@owner` and `/@owner/starred`: creator profiles and repositories (served via SPA fallback + `ClientAppRouter`).
-- `/@owner/slug` (`/{2d,code,bom,revisions}`): repository detail view and private fork action (served via SPA fallback + `ClientAppRouter`).
+- `/@owner/slug` (`/{2d,code,bom,revisions}`): repository detail view with section tabs (Overview, 2D, file-first Code `.arcl`, BOM & Deps, Revisions), owner avatar, GitHub sync link, inline issue reporting via `submitReport`, and private fork action (served via SPA fallback + `ClientAppRouter`).
 - `/share` (alias `/new`): local `.arcl` draft editor with license and visibility selectors and CLI command builder.
 - `/sync` (alias `/github`): GitHub repository preview and `.arcl` bundle sync. Access tokens stay strictly in memory, reject control characters or internal whitespace, use `referrerPolicy: "no-referrer"`, and are redacted from error messages.
 - `/parts` and `/parts/[slug]`: parametric workbench for adapting catalog parts (`src/lib/geometry-seam.ts` + DXF, AP242 STEP, and BOM exports).
