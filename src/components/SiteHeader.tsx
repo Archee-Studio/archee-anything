@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { SEAL_RECORDS } from "@/lib/seal";
 
 const DEFAULT_SEAL_ID = SEAL_RECORDS[0]?.sealId ?? "seal-gear-m2z24-01";
@@ -89,6 +90,7 @@ export function SiteHeader() {
         >
           Sign in / Sign up ↗
         </a>
+        <ThemeToggle />
       </nav>
     </header>
   );
