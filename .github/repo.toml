@@ -1,0 +1,2 @@
+version_sync = ["package.json"]
+forbid_comments_ext = [".ts", ".toml", ".yml", ".yaml"]
