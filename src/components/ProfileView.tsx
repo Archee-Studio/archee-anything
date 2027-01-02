@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useMemo } from "react";
 
+import { OwnerAvatar } from "@/components/OwnerAvatar";
 import { PartThumbSvg } from "@/components/PartThumbSvg";
 import { useRegistry } from "@/components/RegistryProvider";
 import { TIER_LABELS, type ExploreEntry } from "@/lib/explore";
-import { buildCreatorDirectory, findCreatorByHandle, initialsForHandle } from "@/lib/users";
+import { buildCreatorDirectory, findCreatorByHandle } from "@/lib/users";
 import type { ProfileTab } from "@/types";
 
 function ProfileRepoCards({ repos }: { repos: readonly ExploreEntry[] }) {
@@ -116,7 +117,7 @@ export function ProfileView({ handle, tab }: { handle: string; tab: ProfileTab }
 
       <section className="profile-hero">
         <div className="profile-id">
-          <span className="avatar-circle lg">{initialsForHandle(profile.handle)}</span>
+          <OwnerAvatar handle={profile.handle} size="lg" />
           <div>
             <div className="badge-row">
               <span className="tier-badge tier-arc">{profile.role}</span>

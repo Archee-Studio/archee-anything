@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { OwnerAvatar } from "@/components/OwnerAvatar";
 import { useRegistry } from "@/components/RegistryProvider";
 import {
   TIER_LABELS,
@@ -40,8 +41,9 @@ function ExploreCard({ entry }: { entry: ExploreEntry }) {
         <Link className="repo-card-title-link" href={href}>
           <h3 className="repo-card-title">{entry.title}</h3>
         </Link>
-        <Link className="repo-handle-link" href={profileHref}>
-          @{entry.owner}
+        <Link className="repo-handle-link repo-handle-with-avatar" href={profileHref}>
+          <OwnerAvatar handle={entry.owner} size="sm" />
+          <span>@{entry.owner}</span>
         </Link>
         <p className="repo-card-summary">{entry.summary}</p>
         <p className="repo-card-features">{features ? `${machine} · ${features}` : machine}</p>

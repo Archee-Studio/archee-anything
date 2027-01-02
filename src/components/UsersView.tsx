@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { OwnerAvatar } from "@/components/OwnerAvatar";
 import { useRegistry } from "@/components/RegistryProvider";
-import { buildCreatorDirectory, filterCreators, initialsForHandle } from "@/lib/users";
+import { buildCreatorDirectory, filterCreators } from "@/lib/users";
 
 export function UsersView({ initialQuery = "" }: { initialQuery?: string }) {
   const { status, error, entries, retry } = useRegistry();
@@ -84,7 +85,7 @@ export function UsersView({ initialQuery = "" }: { initialQuery?: string }) {
               href={`/@${encodeURIComponent(profile.handle)}`}
             >
               <div className="creator-card-head">
-                <span className="avatar-circle">{initialsForHandle(profile.handle)}</span>
+                <OwnerAvatar handle={profile.handle} size="md" />
                 <div className="creator-meta">
                   <h2>{profile.displayName}</h2>
                   <span className="repo-handle">
