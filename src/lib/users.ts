@@ -1,4 +1,4 @@
-import type { ExploreEntry } from "../views/explore";
+import type { ExploreEntry } from "./explore";
 
 export interface CreatorProfile {
   handle: string;
@@ -104,6 +104,17 @@ export function findCreatorByHandle(
 ): CreatorProfile | null {
   const target = handle.trim().toLowerCase();
   return profiles.find((p) => p.handle.toLowerCase() === target) ?? null;
+}
+
+export function filterCreators(
+  profiles: readonly CreatorProfile[],
+  query: string,
+): CreatorProfile[] {
+  const token = query.trim().toLowerCase();
+  if (!token) return [...profiles];
+  return profiles.filter((p) =>
+    [p.handle, p.displayName, p.bio, p.role, p.location].join(" ").toLowerCase().includes(token),
+  );
 }
 
 export function initialsForHandle(handle: string): string {

@@ -1,28 +1,21 @@
 # Architecture
 
-Anything is a plain-DOM open mechanical registry backed by `/v1/anything` with a deterministic local fallback when offline.
+Anything is a static-exported Next.js App Router + React 19 open mechanical registry powered by Bun and backed by `/v1/anything` with a deterministic local fallback when offline.
 
 ## Routes
 
 - `/` and `/explore` (alias `/browse`): public design gallery filterable by machine type, part kind, verification tier, source format, and query.
-- `/users`: creator directory with aggregate repository, star, install, and proof counts.
-- `/@owner` and `/@owner/starred`: creator profiles and repositories.
-- `/@owner/slug`: interactive Canvas 2D extruded 3D preview (`src/lib/preview3d.ts`) with live parameter sliders.
-- `/@owner/slug/2d`: 2D engineering drawing viewport (`src/lib/geometry-seam.ts`) with DXF, AP242 STEP, and BOM exports.
-- `/@owner/slug/code`: syntax-highlighted `.arcl` source viewer (`src/lib/arcl.ts`) with copy and download.
-- `/@owner/slug/bom`: BOM table, mating ports, verification checks, `Arc.toml` dependency snippet, and issue reporting.
-- `/@owner/slug/revisions`: revision history, Ed25519 Seal link, and clone snippet.
+- `/users` (alias `/creators`): creator directory with aggregate repository, star, install, and proof counts.
+- `/@owner` and `/@owner/starred`: creator profiles and repositories (served via SPA fallback + `ClientAppRouter`).
+- `/@owner/slug` (`/{2d,code,bom,revisions}`): repository detail view and private fork action (served via SPA fallback + `ClientAppRouter`).
 - `/share` (alias `/new`): local `.arcl` draft editor with license and visibility selectors and CLI command builder.
-- `/sync` (alias `/github`): GitHub repository preview and `.arcl` bundle sync.
-- `/parts`: parametric workbench for adapting catalog parts.
-- `/s/*`: Ed25519 Seal verification against `/.well-known/archee-seal-keys.json`.
+- `/sync` (alias `/github`): GitHub repository preview and `.arcl` bundle sync. Access tokens stay strictly in memory, reject control characters or internal whitespace, use `referrerPolicy: "no-referrer"`, and are redacted from error messages.
+- `/parts` and `/parts/[slug]`: parametric workbench for adapting catalog parts (`src/lib/geometry-seam.ts` + DXF, AP242 STEP, and BOM exports).
+- `/s` and `/s/[sealId]`: Ed25519 Seal verification against `/.well-known/archee-seal-keys.json`.
 
-## Build-flow preview cards
+## Static export & R2 manifest
 
-`src/lib/buildflow.ts` renders a preview card on each repository page:
-
-- Registered flows (`built`, `arc`, `source_format = "arc"`, or non-empty `verify_summary`) display status, generated artifact chips, and links to 2D and `.arcl` views.
-- Unconfigured repositories show a dashed setup card with a copyable `.archee/workflows/build.md` snippet.
+`next.config.ts` sets `output: "export"`, `distDir: "dist"`, and `trailingSlash: true` for Cloudflare Workers Static Assets (`wrangler.jsonc`). After `next build`, `scripts/r2-manifest.mjs` writes `dist/manifest.r2.json` with content types, cache headers, and SHA-256 hashes.
 
 ## Rendering tradeoffs
 

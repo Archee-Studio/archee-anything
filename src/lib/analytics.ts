@@ -1,13 +1,14 @@
+import { getCfBeaconToken } from "./env";
+
 const BEACON_URL = "https://static.cloudflareinsights.com/beacon.min.js";
 
 export function readBeaconToken(doc: Document): string {
-  const envToken = import.meta.env?.VITE_CF_BEACON_TOKEN;
-  if (typeof envToken === "string" && envToken.trim().length > 0) {
-    return envToken.trim();
+  const envToken = getCfBeaconToken();
+  if (envToken.length > 0) {
+    return envToken;
   }
   const meta = doc.querySelector('meta[name="cf-beacon-token"]');
-  const content = meta?.getAttribute("content")?.trim() ?? "";
-  return content;
+  return meta?.getAttribute("content")?.trim() ?? "";
 }
 
 export function mountCloudflareAnalytics(doc: Document): boolean {

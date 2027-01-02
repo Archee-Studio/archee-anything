@@ -1,11 +1,14 @@
 import { describe, expect, test } from "bun:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 
-import { parseRoute, renderSealVerificationHtml } from "./app";
+import { SealVerificationSheet } from "./components/SealView";
 import { CATALOG_PARTS, categoryCounts, filterCatalog, findPartBySlug } from "./lib/catalog";
 import { buildStudioDeepLink, generateBomCsv, generateDxf, generateStep } from "./lib/exporters";
 import { buildPartJsonLd, buildSealJsonLd, escapeJsonLd } from "./lib/jsonld";
 import { computeParametricMetrics, normalizeParams } from "./lib/parametric";
 import { encodeQrMatrix, renderQrSvg } from "./lib/qr";
+import { parseRoute } from "./lib/routes";
 import { BUNDLED_KEY_REGISTRY, SEAL_RECORDS, verifySealById, verifySealRecord } from "./lib/seal";
 import { uploadAnythingFile, validateClientUploadFile } from "./lib/upload-client";
 
@@ -210,7 +213,7 @@ describe("Ed25519 QR Seal verification and view", () => {
     const state = await verifySealById("seal-planet-4to1-01", BUNDLED_KEY_REGISTRY);
     expect(state.status).toBe("verified");
 
-    const html = renderSealVerificationHtml(state);
+    const html = renderToStaticMarkup(createElement(SealVerificationSheet, { state }));
     expect(html).toContain('data-seal-status="verified"');
     expect(html).toContain("VERIFIED · Ed25519");
     expect(html).toContain("CURRENT · rev 2");

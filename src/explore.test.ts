@@ -8,14 +8,13 @@ import { machineTypeOf } from "./lib/taxonomy";
 import { renderPartThumbSvg } from "./lib/preview3d";
 import { parseRoute, repoTabPath } from "./lib/routes";
 import { listAllCommonsRepos } from "./lib/commons-api";
-import { buildCreatorDirectory, findCreatorByHandle } from "./lib/users";
+import { buildCreatorDirectory, filterCreators, findCreatorByHandle } from "./lib/users";
 import {
   buildExploreEntries,
   buildLiveExploreEntries,
   filterExploreEntries,
   initialExploreState,
-} from "./views/explore";
-import { filterCreators } from "./views/users";
+} from "./lib/explore";
 
 describe("Explore hub, multi-user profiles, and .arcl preview", () => {
   test("parses multi-user and repo sub-routes cleanly", () => {

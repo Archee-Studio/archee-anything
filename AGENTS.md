@@ -1,6 +1,6 @@
 # Anything
 
-Open mechanical registry built with plain DOM and TypeScript. `main` mounts `app`, which routes `/` and `/explore` (alias `/browse`) to the design gallery, `/users` to the creator directory, `/@owner` to profiles, `/@owner/slug` (`/{2d,code,bom,revisions}`) to repository detail views, `/share` to the `.arcl` draft previewer, `/sync` to GitHub `.arcl` sync, `/parts` to the parametric workbench, and `/s/*` to Seal verification.
+Open mechanical registry built with Next.js App Router (static export to `./dist`), React 19, TypeScript, and Bun. `src/app/*` prerenders static routes (`/`, `/explore`, `/browse`, `/users`, `/creators`, `/share`, `/new`, `/sync`, `/github`, `/parts`, `/parts/[slug]`, `/s`, `/s/[sealId]`) and `ClientAppRouter` handles client-side SPA fallback routes (`/@owner`, `/@owner/starred`, `/@owner/slug/{2d,code,bom,revisions}`).
 
 ## Work
 
@@ -19,26 +19,27 @@ Open mechanical registry built with plain DOM and TypeScript. `main` mounts `app
 
 ## Map of `src`
 
-| Module  | Job                                           |
-| ------- | --------------------------------------------- |
-| `main`  | mounts the app and starts visit counting      |
-| `app`   | mounts the site and switches views by address |
-| `lib`   | part maths, 3D/2D previews, `.arcl`, exports  |
-| `views` | one screen per address                        |
-| `data`  | fallback catalog and seal records             |
-| `types` | catalog part and parameter shapes             |
+| Module       | Job                                                            |
+| ------------ | -------------------------------------------------------------- |
+| `app`        | Next.js App Router layout, global styles, metadata, and routes |
+| `components` | React client components, registry context provider, view tests |
+| `lib`        | part maths, 3D/2D previews, `.arcl`, GitHub sync, env, exports |
+| `data`       | fallback catalog and seal records                              |
+| `types`      | catalog part and parameter shapes                              |
 
 ## Map of `src/lib`
 
 | Module              | Job                                                  |
 | ------------------- | ---------------------------------------------------- |
-| `routes`            | address and query string to view                     |
+| `env`               | validated `NEXT_PUBLIC_*` / `VITE_*` config & tokens |
+| `routes`            | address and query string parser + URL builders       |
+| `explore`           | explore entry mapping, facet counts, and filtering   |
 | `catalog`           | filters and finds parts                              |
 | `taxonomy`          | machine types and part kinds read from a design      |
 | `commons-api`       | live `/v1/anything` client with offline fallback     |
 | `github-sync`       | GitHub `.arcl` source fetch, publish and connections |
-| `users`             | multi-user profile directory and stats grouping      |
-| `arcl`              | `.arcl` source generator and syntax highlighter      |
+| `users`             | multi-user profile directory, search, and stats      |
+| `arcl`              | `.arcl` source generator, tokenizer, highlighter     |
 | `buildflow`         | detects registered `.arcl` build flow preview        |
 | `preview3d`         | interactive 3D Canvas viewer and card SVG thumbs     |
 | `configurator-link` | encode and decode shareable part parameter URLs      |
@@ -48,23 +49,30 @@ Open mechanical registry built with plain DOM and TypeScript. `main` mounts `app
 | `exporters`         | DXF, AP242 B-Rep STEP, BOM download and Studio       |
 | `upload-client`     | presigned upload of a drawing                        |
 | `seal`              | verifies a signed seal record                        |
-| `qr`                | QR code drawing                                      |
+| `qr`                | QR code matrix encoder and SVG drawing               |
 | `tweak-physics`     | snap and rollback while dragging a parameter         |
 | `jsonld`, `html`    | escaped structured data and markup                   |
 | `analytics`         | visit counting beacon                                |
 
-## Map of `src/views`
+## Map of `src/components`
 
-| Module    | Job                                             |
-| --------- | ----------------------------------------------- |
-| `explore` | every public design, by machine type and part   |
-| `users`   | creator directory (`/users`)                    |
-| `profile` | user profile and repo grid (`/@owner`)          |
-| `share`   | `.arcl` draft editor and CLI command builder    |
-| `sync`    | GitHub repository preview, sync and connections |
-| `repo`    | `/@owner/slug/{,2d,code,bom,revisions}` views   |
-| `catalog` | part cards and parameter workbench              |
-| `seal`    | seal check result                               |
+| Component              | Job                                               |
+| ---------------------- | ------------------------------------------------- |
+| `RegistryProvider`     | shared live registry fetch state across routes    |
+| `SiteHeader`           | top navigation bar with active-route highlighting |
+| `AnalyticsBeacon`      | mounts Cloudflare beacon after hydration          |
+| `ClientAppRouter`      | SPA fallback router for `/@owner` and aliases     |
+| `ExploreView`          | public design gallery with facets and search      |
+| `UsersView`            | creator directory (`/users`)                      |
+| `ProfileView`          | creator profile and repo grid (`/@owner`)         |
+| `ShareView`            | `.arcl` draft editor and CLI command builder      |
+| `SyncView`             | GitHub repository preview, sync and connections   |
+| `RepoView`             | repository details and private fork action        |
+| `CatalogWorkbenchView` | part cards and live parametric canvas workbench   |
+| `SealView`             | Ed25519 QR seal verification result               |
+| `ArclCodeBlock`        | React JSX syntax-highlighted `.arcl` viewer       |
+| `PartThumbSvg`         | React SVG part thumbnail                          |
+| `QrCodeSvg`            | React SVG QR code renderer                        |
 
 ## Docs
 

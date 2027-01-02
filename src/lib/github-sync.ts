@@ -1,3 +1,4 @@
+import { isAllowedApiBase, redactSecret, sanitizeHeaderToken } from "./env";
 import type { AnythingFetcher } from "./upload-client";
 
 export const GITHUB_API_BASE = "https://api.github.com";
@@ -387,15 +388,25 @@ function githubHeaders(token: string, accept: string): Record<string, string> {
   return headers;
 }
 
+function normalizeToken(raw: string | undefined): string {
+  try {
+    return sanitizeHeaderToken(raw);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Invalid access token.";
+    throw new GitHubSyncError("invalid_input", message);
+  }
+}
+
 async function fetchGitHub(
   fetcher: AnythingFetcher,
   url: string,
   headers: Record<string, string>,
+  token = "",
 ): Promise<Response> {
   try {
-    return await fetcher(url, { method: "GET", headers });
+    return await fetcher(url, { method: "GET", headers, referrerPolicy: "no-referrer" });
   } catch (err) {
-    const detail = err instanceof Error ? err.message : "network error";
+    const detail = err instanceof Error ? redactSecret(err.message, token) : "network error";
     throw new GitHubSyncError("network", `Could not reach GitHub: ${detail}`, null);
   }
 }
@@ -501,6 +512,7 @@ async function fetchBlobText(
     fetcher,
     url,
     githubHeaders(token, "application/vnd.github.raw+json"),
+    token,
   );
   await ensureGitHubOk(resp, `source blob ${sha.slice(0, 7)}`);
   return resp.text();
@@ -508,7 +520,7 @@ async function fetchBlobText(
 
 export async function loadGitHubRepo(options: LoadGitHubRepoOptions): Promise<GitHubSyncPreview> {
   const fetcher = options.fetcher ?? fetch;
-  const token = options.token?.trim() ?? "";
+  const token = normalizeToken(options.token);
   const parsed = parseGitHubRepoInput(options.input);
   if (!parsed.ok) throw new GitHubSyncError("invalid_input", parsed.error);
   const { owner, repo } = parsed;
@@ -520,6 +532,7 @@ export async function loadGitHubRepo(options: LoadGitHubRepoOptions): Promise<Gi
     fetcher,
     repoUrl,
     githubHeaders(token, "application/vnd.github+json"),
+    token,
   );
   await ensureGitHubOk(metaResp, repoPath);
   let metaPayload: unknown;
@@ -553,6 +566,7 @@ export async function loadGitHubRepo(options: LoadGitHubRepoOptions): Promise<Gi
     fetcher,
     `${repoUrl}/commits/${encodeURIComponent(ref)}`,
     githubHeaders(token, "application/vnd.github+json"),
+    token,
   );
   await ensureGitHubOk(commitResp, `branch or commit ${ref} in ${repoPath}`);
   let commitPayload: unknown;
@@ -574,6 +588,7 @@ export async function loadGitHubRepo(options: LoadGitHubRepoOptions): Promise<Gi
     fetcher,
     `${repoUrl}/git/trees/${encodeURIComponent(commitSha)}?recursive=1`,
     githubHeaders(token, "application/vnd.github+json"),
+    token,
   );
   await ensureGitHubOk(treeResp, `repository tree for ${repoPath}`);
   let treePayload: unknown;
@@ -767,19 +782,27 @@ function parsePublishResponse(value: unknown): PublishBundleResponse | null {
 
 export async function publishBundle(options: PublishBundleOptions): Promise<PublishBundleResponse> {
   const fetcher = options.fetcher ?? fetch;
-  const base = options.apiBase.replace(/(?<!\/)\/+$/, "");
+  const base = options.apiBase.trim().replace(/(?<!\/)\/+$/, "");
+  if (!isAllowedApiBase(base)) {
+    throw new GitHubSyncError(
+      "invalid_input",
+      "Archee Anything API base must use HTTPS (or localhost HTTP for development).",
+    );
+  }
+  const authToken = normalizeToken(options.authToken);
   const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (options.authToken) headers.Authorization = `Bearer ${options.authToken}`;
+  if (authToken) headers.Authorization = `Bearer ${authToken}`;
   let resp: Response;
   try {
     resp = await fetcher(`${base}/v1/anything/publish`, {
       method: "POST",
       headers,
       credentials: "include",
+      referrerPolicy: "no-referrer",
       body: JSON.stringify(options.request),
     });
   } catch (err) {
-    const detail = err instanceof Error ? err.message : "network error";
+    const detail = err instanceof Error ? redactSecret(err.message, authToken) : "network error";
     throw new GitHubSyncError("network", `Could not reach Archee Anything: ${detail}`, null);
   }
   if (!resp.ok) {

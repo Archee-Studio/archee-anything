@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 
-import { parseRoute } from "../app";
+import { isImeEnter, SyncConnectionsPanel, SyncPreviewPanel, SyncView } from "./SyncView";
 import type { GitHubConnection, GitHubSyncPreview } from "../lib/github-sync";
-import { isImeEnter, renderConnectionRows, renderPreviewHtml, renderSyncView } from "./sync";
+import { parseRoute } from "../lib/routes";
 
 const PREVIEW: GitHubSyncPreview = {
   metadata: {
@@ -56,32 +58,40 @@ describe("GitHub sync route and view", () => {
     expect(parseRoute("/github/")).toEqual({ kind: "sync" });
   });
 
-  test("renders the sync form and connected repository section", () => {
-    const main = { innerHTML: "", querySelector: () => null } as unknown as HTMLElement;
-    renderSyncView(main, { apiBase: "https://api.archee.studio" });
-    expect(main.innerHTML).toContain("Sync .arcl designs from GitHub");
-    expect(main.innerHTML).toContain('data-role="sync-url"');
-    expect(main.innerHTML).toContain('data-role="sync-token"');
-    expect(main.innerHTML).toContain("Connected GitHub repositories");
-    expect(main.innerHTML).toContain("Sync to Anything");
+  test("renders the sync form with hardened token input and connected section", () => {
+    const html = renderToStaticMarkup(
+      createElement(SyncView, { apiBaseOverride: "https://api.archee.studio" }),
+    );
+    expect(html).toContain("Sync .arcl designs from GitHub");
+    expect(html).toContain('data-role="sync-url"');
+    expect(html).toContain('data-role="sync-token"');
+    expect(html).toContain('type="password"');
+    expect(html).toContain('autoComplete="off"');
+    expect(html).toContain('spellCheck="false"');
+    expect(html).toContain("Token stays in memory only");
+    expect(html).toContain("Connected GitHub repositories");
+    expect(html).toContain("Sync to Anything");
   });
 
   test("enforces single primary CTA and no spaced em-dashes in copy", () => {
-    const main = { innerHTML: "", querySelector: () => null } as unknown as HTMLElement;
-    renderSyncView(main, { apiBase: "https://api.archee.studio" });
-    const ctaMatches = main.innerHTML.match(/class="[^"]*\bbtn-cta\b[^"]*"/g) ?? [];
+    const html = renderToStaticMarkup(
+      createElement(SyncView, { apiBaseOverride: "https://api.archee.studio" }),
+    );
+    const ctaMatches = html.match(/class="[^"]*\bbtn-cta\b[^"]*"/g) ?? [];
     expect(ctaMatches).toHaveLength(1);
-    expect(main.innerHTML).not.toContain(" — ");
+    expect(html).not.toContain(" — ");
   });
 
   test("guards IME composition enter events", () => {
-    expect(isImeEnter({ isComposing: true, keyCode: 13 } as KeyboardEvent)).toBe(true);
-    expect(isImeEnter({ isComposing: false, keyCode: 229 } as KeyboardEvent)).toBe(true);
-    expect(isImeEnter({ isComposing: false, keyCode: 13 } as KeyboardEvent)).toBe(false);
+    expect(isImeEnter({ isComposing: true, keyCode: 13 })).toBe(true);
+    expect(isImeEnter({ isComposing: false, keyCode: 229 })).toBe(true);
+    expect(isImeEnter({ isComposing: false, keyCode: 13 })).toBe(false);
   });
 
   test("escapes preview metadata and shows file links, total size and version", () => {
-    const html = renderPreviewHtml(PREVIEW, "unlisted");
+    const html = renderToStaticMarkup(
+      createElement(SyncPreviewPanel, { preview: PREVIEW, visibility: "unlisted" }),
+    );
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
     expect(html).not.toContain("<script>alert(1)</script>");
     expect(html).toContain("parts/ring.arcl");
@@ -92,10 +102,12 @@ describe("GitHub sync route and view", () => {
   });
 
   test("renders connected rows with sync and remove controls and actionable empty state", () => {
-    const empty = renderConnectionRows([]);
+    const empty = renderToStaticMarkup(createElement(SyncConnectionsPanel, { connections: [] }));
     expect(empty).toContain("No repositories connected yet.");
     expect(empty).toContain('data-action="focus-repo-url"');
-    const html = renderConnectionRows([CONNECTION]);
+    const html = renderToStaticMarkup(
+      createElement(SyncConnectionsPanel, { connections: [CONNECTION] }),
+    );
     expect(html).toContain("Acme/Gearbox");
     expect(html).toContain('data-action="sync-connection"');
     expect(html).toContain('data-action="remove-connection"');
