@@ -1,11 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 
+import { ArclCodeBlock } from "@/components/ArclCodeBlock";
+import {
+  BomIcon,
+  CodeFileIcon,
+  DrawingIcon,
+  HistoryIcon,
+  IssueIcon,
+  PullRequestIcon,
+  RepoIcon,
+} from "@/components/Icons";
+import { OwnerAvatar } from "@/components/OwnerAvatar";
 import { useRegistry } from "@/components/RegistryProvider";
-import { getCommonsRepo, type AnythingRepositoryView } from "@/lib/commons-api";
+import { getCommonsRepo, submitReport, type AnythingRepositoryView } from "@/lib/commons-api";
 import { repoTabPath } from "@/lib/routes";
+import type { RepoTab } from "@/types";
+
+export interface RepoSourceFile {
+  path: string;
+  source: string;
+}
 
 export type ForkFeedback =
   | { kind: "none" }
@@ -13,25 +30,106 @@ export type ForkFeedback =
   | { kind: "login" }
   | { kind: "created"; href: string };
 
-export function RepoDetailPanel({
-  detail,
-  forkBusy = false,
-  forkFeedback = { kind: "none" },
-  onFork,
-}: {
+const REPO_TABS: ReadonlyArray<{ tab: RepoTab; label: string }> = [
+  { tab: "3d", label: "Overview" },
+  { tab: "2d", label: "2D" },
+  { tab: "code", label: "Code (.arcl)" },
+  { tab: "specs", label: "BOM & Deps" },
+  { tab: "revisions", label: "Revisions" },
+];
+
+function TabIcon({ tab }: { tab: RepoTab }) {
+  switch (tab) {
+    case "3d":
+      return <RepoIcon />;
+    case "2d":
+      return <DrawingIcon />;
+    case "code":
+      return <CodeFileIcon />;
+    case "specs":
+      return <BomIcon />;
+    case "revisions":
+      return <HistoryIcon />;
+  }
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export interface RepoDetailPanelProps {
   detail: AnythingRepositoryView;
+  tab?: RepoTab;
+  sourceFiles?: readonly RepoSourceFile[];
+  selectedFilePath?: string | null;
+  copiedFile?: boolean;
   forkBusy?: boolean;
   forkFeedback?: ForkFeedback;
+  reportOpen?: boolean;
+  reportReason?: string;
+  reportBusy?: boolean;
+  reportStatus?: string;
+  onTabChange?: (tab: RepoTab) => void;
+  onSelectFile?: (path: string) => void;
+  onCopyFile?: () => void;
+  onDownloadFile?: () => void;
   onFork?: () => void;
-}) {
+  onToggleReport?: () => void;
+  onReportReasonChange?: (value: string) => void;
+  onSubmitReport?: () => void;
+}
+
+export function RepoDetailPanel({
+  detail,
+  tab = "3d",
+  sourceFiles = [],
+  selectedFilePath = null,
+  copiedFile = false,
+  forkBusy = false,
+  forkFeedback = { kind: "none" },
+  reportOpen = false,
+  reportReason = "",
+  reportBusy = false,
+  reportStatus = "",
+  onTabChange,
+  onSelectFile,
+  onCopyFile,
+  onDownloadFile,
+  onFork,
+  onToggleReport,
+  onReportReasonChange,
+  onSubmitReport,
+}: RepoDetailPanelProps) {
+  const activeFile = useMemo(() => {
+    if (sourceFiles.length === 0) return null;
+    if (selectedFilePath) {
+      const match = sourceFiles.find((file) => file.path === selectedFilePath);
+      if (match) return match;
+    }
+    return sourceFiles[0] ?? null;
+  }, [sourceFiles, selectedFilePath]);
+
+  const handleReportSubmit = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    onSubmitReport?.();
+  };
+
   return (
     <>
       <div className="repo-crumb">
         <Link href="/explore">← Explore</Link>
         <span>/</span>
-        <strong>
-          @{detail.owner}/{detail.slug}
-        </strong>
+        <Link
+          className="repo-handle-link repo-handle-with-avatar"
+          href={`/@${encodeURIComponent(detail.owner)}`}
+        >
+          <OwnerAvatar handle={detail.owner} size="sm" />
+          <strong>
+            @{detail.owner}/{detail.slug}
+          </strong>
+        </Link>
       </div>
       <section className="repo-header">
         <div>
@@ -40,12 +138,27 @@ export function RepoDetailPanel({
           <div className="badge-row">
             <span className="meta-pill">{detail.license}</span>
             <span className="meta-pill">{detail.visibility}</span>
+            <span className="meta-pill">{detail.verification_tier}</span>
             <span className="meta-pill">
               ★ {detail.stars} · ↓ {detail.installs}
             </span>
           </div>
         </div>
         <div className="repo-header-actions">
+          <Link className="btn btn-sm repo-action-inline" href="/sync">
+            <PullRequestIcon />
+            <span>Sync</span>
+          </Link>
+          <button
+            type="button"
+            className="btn btn-sm repo-action-inline"
+            data-action="toggle-report"
+            aria-expanded={reportOpen}
+            onClick={onToggleReport}
+          >
+            <IssueIcon />
+            <span>Report issue</span>
+          </button>
           <button
             type="button"
             className="btn btn-sm"
@@ -74,47 +187,226 @@ export function RepoDetailPanel({
           </>
         ) : null}
       </div>
-      <section className="specs-card">
-        <h2>About</h2>
-        <p>{detail.readme}</p>
-        <p>Source files and design previews are not available yet.</p>
-      </section>
-      <section className="specs-card">
-        <h2>Revisions</h2>
-        {detail.revisions.length > 0 ? (
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Version</th>
-                <th>Date</th>
-                <th>Size</th>
-              </tr>
-            </thead>
-            <tbody>
-              {detail.revisions.map((revision) => (
-                <tr key={`${revision.version}-${revision.commit}`}>
-                  <td>{revision.version}</td>
-                  <td>{revision.created_at}</td>
-                  <td>{revision.size_bytes} bytes</td>
+      {reportOpen ? (
+        <section className="specs-card">
+          <h2>Report an issue</h2>
+          <form className="repo-report-form" onSubmit={handleReportSubmit}>
+            <textarea
+              className="arcl-editor"
+              rows={3}
+              placeholder="Describe the drawing error, tolerance mismatch, or copyright issue…"
+              value={reportReason}
+              onChange={(event) => onReportReasonChange?.(event.target.value)}
+            />
+            <div className="action-row">
+              <button
+                type="submit"
+                className="btn btn-sm btn-primary"
+                disabled={reportBusy || !reportReason.trim()}
+              >
+                {reportBusy ? "Submitting…" : "Submit report"}
+              </button>
+              {reportStatus ? <span role="status">{reportStatus}</span> : null}
+            </div>
+          </form>
+        </section>
+      ) : null}
+      <nav className="repo-tabs" aria-label="Repository sections">
+        {REPO_TABS.map(({ tab: itemTab, label }) => {
+          const active = tab === itemTab;
+          return (
+            <Link
+              key={itemTab}
+              className={`repo-tab${active ? " active" : ""}`}
+              href={repoTabPath(detail.owner, detail.slug, itemTab)}
+              aria-current={active ? "page" : undefined}
+              onClick={(event) => {
+                if (!onTabChange) return;
+                event.preventDefault();
+                onTabChange(itemTab);
+              }}
+            >
+              <TabIcon tab={itemTab} />
+              <span>{label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+      {tab === "3d" ? (
+        <div className="specs-layout">
+          <section className="specs-card">
+            <h2>About</h2>
+            <p>{detail.readme}</p>
+            <p>Source files and design previews are not available yet.</p>
+          </section>
+          <section className="specs-card">
+            <h2>Repository</h2>
+            <table className="data-table">
+              <tbody>
+                <tr>
+                  <th>License</th>
+                  <td>{detail.license}</td>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+                <tr>
+                  <th>Visibility</th>
+                  <td>{detail.visibility}</td>
+                </tr>
+                <tr>
+                  <th>Format</th>
+                  <td>{detail.source_format.toUpperCase()}</td>
+                </tr>
+                <tr>
+                  <th>Latest version</th>
+                  <td>{detail.version ?? "—"}</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+      ) : null}
+      {tab === "2d" ? (
+        <section className="specs-card">
+          <h2>2D Drawing</h2>
+          <p>Source files and design previews are not available yet.</p>
+        </section>
+      ) : null}
+      {tab === "code" ? (
+        activeFile ? (
+          <>
+            {sourceFiles.length > 1 ? (
+              <div className="repo-tabs" role="tablist" aria-label="Source files">
+                {sourceFiles.map((file) => {
+                  const active = file.path === activeFile.path;
+                  return (
+                    <button
+                      key={file.path}
+                      type="button"
+                      className={`repo-tab${active ? " active" : ""}`}
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => onSelectFile?.(file.path)}
+                    >
+                      <CodeFileIcon />
+                      <span>{file.path}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+            <section className="code-panel">
+              <div className="repo-canvas-head">
+                <span data-role="source-path">{activeFile.path}</span>
+                <span className="action-row">
+                  <button type="button" className="btn btn-sm" onClick={onCopyFile}>
+                    {copiedFile ? "Copied" : "Copy"}
+                  </button>
+                  <button type="button" className="btn btn-sm" onClick={onDownloadFile}>
+                    Download .arcl
+                  </button>
+                </span>
+              </div>
+              <ArclCodeBlock source={activeFile.source} />
+            </section>
+          </>
         ) : (
-          <p>No revisions available.</p>
-        )}
-      </section>
+          <section className="specs-card repo-file-empty">
+            <h2>.arcl Source</h2>
+            <p>Source files and design previews are not available yet.</p>
+            <div className="action-row">
+              <Link className="btn btn-sm repo-action-inline" href="/sync">
+                <PullRequestIcon />
+                <span>Sync from GitHub</span>
+              </Link>
+              <Link className="btn btn-sm repo-action-inline" href="/share">
+                <CodeFileIcon />
+                <span>Draft .arcl</span>
+              </Link>
+            </div>
+          </section>
+        )
+      ) : null}
+      {tab === "specs" ? (
+        <section className="specs-card">
+          <h2>Dependencies</h2>
+          {detail.dependencies.length > 0 ? (
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Alias</th>
+                  <th>Source</th>
+                  <th>Version</th>
+                </tr>
+              </thead>
+              <tbody>
+                {detail.dependencies.map((dep) => (
+                  <tr key={`${dep.alias}-${dep.source}-${dep.version}`}>
+                    <td>{dep.alias}</td>
+                    <td>{dep.source}</td>
+                    <td>{dep.version}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p>No pinned dependencies.</p>
+          )}
+        </section>
+      ) : null}
+      {tab === "revisions" ? (
+        <section className="specs-card">
+          <h2>Revisions</h2>
+          {detail.revisions.length > 0 ? (
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Version</th>
+                  <th>Date</th>
+                  <th>Size</th>
+                </tr>
+              </thead>
+              <tbody>
+                {detail.revisions.map((revision) => (
+                  <tr key={`${revision.version}-${revision.commit}`}>
+                    <td>{revision.version}</td>
+                    <td>{revision.created_at}</td>
+                    <td>{formatBytes(revision.size_bytes)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p>No revisions available.</p>
+          )}
+        </section>
+      ) : null}
     </>
   );
 }
 
-export function RepoView({ owner, slug }: { owner: string; slug: string }) {
+export function RepoView({
+  owner,
+  slug,
+  initialTab = "3d",
+}: {
+  owner: string;
+  slug: string;
+  initialTab?: RepoTab;
+}) {
   const { apiBase, parts } = useRegistry();
+  const [tab, setTab] = useState<RepoTab>(initialTab);
   const [detail, setDetail] = useState<AnythingRepositoryView | null>(null);
   const [repoError, setRepoError] = useState<string | null>(null);
   const [forkBusy, setForkBusy] = useState(false);
   const [forkFeedback, setForkFeedback] = useState<ForkFeedback>({ kind: "none" });
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("");
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportStatus, setReportStatus] = useState("");
   const [reloadNonce, setReloadNonce] = useState(0);
+
+  useEffect(() => {
+    setTab(initialTab);
+  }, [initialTab]);
 
   useEffect(() => {
     let active = true;
@@ -122,6 +414,9 @@ export function RepoView({ owner, slug }: { owner: string; slug: string }) {
     setDetail(null);
     setRepoError(null);
     setForkFeedback({ kind: "none" });
+    setReportOpen(false);
+    setReportReason("");
+    setReportStatus("");
 
     void getCommonsRepo({
       apiBase,
@@ -141,6 +436,13 @@ export function RepoView({ owner, slug }: { owner: string; slug: string }) {
       active = false;
     };
   }, [apiBase, owner, slug, parts, reloadNonce]);
+
+  const handleTabChange = (nextTab: RepoTab): void => {
+    setTab(nextTab);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", repoTabPath(owner, slug, nextTab));
+    }
+  };
 
   const handleFork = (): void => {
     setForkBusy(true);
@@ -206,6 +508,25 @@ export function RepoView({ owner, slug }: { owner: string; slug: string }) {
       });
   };
 
+  const handleSubmitReport = (): void => {
+    const trimmed = reportReason.trim();
+    if (!trimmed) return;
+    setReportBusy(true);
+    setReportStatus("Submitting report…");
+    void submitReport({ apiBase, owner, slug, reason: trimmed })
+      .then((res) => {
+        if (res.ok) {
+          setReportStatus(`Report submitted (${res.data.status}).`);
+          setReportReason("");
+        } else {
+          setReportStatus(res.error.message);
+        }
+      })
+      .finally(() => {
+        setReportBusy(false);
+      });
+  };
+
   if (!detail) {
     if (repoError) {
       return (
@@ -232,9 +553,18 @@ export function RepoView({ owner, slug }: { owner: string; slug: string }) {
   return (
     <RepoDetailPanel
       detail={detail}
+      tab={tab}
       forkBusy={forkBusy}
       forkFeedback={forkFeedback}
+      reportOpen={reportOpen}
+      reportReason={reportReason}
+      reportBusy={reportBusy}
+      reportStatus={reportStatus}
+      onTabChange={handleTabChange}
       onFork={handleFork}
+      onToggleReport={() => setReportOpen((prev) => !prev)}
+      onReportReasonChange={setReportReason}
+      onSubmitReport={handleSubmitReport}
     />
   );
 }

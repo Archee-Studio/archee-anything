@@ -39,7 +39,7 @@ export function ClientAppRouter() {
     case "sync":
       return <SyncView />;
     case "repo":
-      return <RepoView owner={route.owner} slug={route.slug} />;
+      return <RepoView owner={route.owner} slug={route.slug} initialTab={route.tab} />;
     case "seal":
       return <SealView sealId={route.sealId} />;
     case "catalog":
