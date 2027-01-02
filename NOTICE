@@ -1,0 +1,10 @@
+anything
+Copyright 2026 Archee Studio
+
+anything is licensed under the Apache License, Version 2.0. See LICENSE.
+
+.github/assets/banner.png: derived from NASA/NACA Ames Research Center archival photograph ARC-1949-A-14376 (public domain). NASA does not endorse this project.
+
+Development tooling installed via package.json (bun, vite, oxlint, oxfmt, tsrs, typescript, @types/bun, @types/node) is fetched separately under each package's own licence and is not bundled into this repository.
+
+The names Archee and Archee Studio, and their logos, are not covered by these licences.

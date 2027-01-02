@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "import", "oxc"],
+  "categories": { "correctness": "error" },
+  "options": { "typeAware": true },
+  "env": { "browser": true, "node": true, "es2024": true },
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/no-unused-vars": [
+      "error",
+      { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }
+    ],
+    "typescript/no-misused-promises": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/only-throw-error": "error",
+    "typescript/use-unknown-in-catch-callback-variable": "error",
+    "import/no-duplicates": "error",
+    "no-unused-vars": "off",
+    "eqeqeq": "error"
+  },
+  "ignorePatterns": ["node_modules/**", "dist/**", ".wrangler/**"]
+}

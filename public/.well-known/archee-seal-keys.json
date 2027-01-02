@@ -1,0 +1,23 @@
+{
+  "issuer": "https://anything.archee.studio",
+  "updatedAt": "2026-12-14T00:00:00Z",
+  "keys": [
+    {
+      "kid": "archee-seal-2026-q4",
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "oHWRNqiw9bCePJh5I76Fwh0liXKxzSg8TCCDB4yn03A",
+      "status": "active",
+      "createdAt": "2026-10-01T00:00:00Z"
+    },
+    {
+      "kid": "archee-seal-2025-q2",
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "z0LbyxCOqfTjdJIWMcnS7cjHiIj5eV_y_wE9fdcAoFE",
+      "status": "revoked",
+      "createdAt": "2025-04-01T00:00:00Z",
+      "revokedAt": "2026-01-15T00:00:00Z"
+    }
+  ]
+}

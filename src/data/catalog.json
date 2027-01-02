@@ -1,0 +1,149 @@
+[
+  {
+    "slug": "iso-spur-gear-m2-z24",
+    "title": "ISO 53 Involute Spur Gear",
+    "category": "gears",
+    "standard": "ISO 53 / DIN 867",
+    "material": "42CrMo4 Steel",
+    "summary": "20 deg pressure-angle involute spur gear with DIN 6885-A keyway and verified root fillet clearance.",
+    "ports": ["shaft:12H7/k6", "mesh:ISO53-20deg", "keyway:DIN6885-4N9"],
+    "revision": 3,
+    "sealId": "seal-gear-m2z24-01",
+    "defaults": {
+      "module": 2.0,
+      "teeth": 24,
+      "boreMm": 12.0,
+      "thicknessMm": 14.0
+    }
+  },
+  {
+    "slug": "helical-pinion-m15-z18",
+    "title": "Helical Drive Pinion 15 deg RH",
+    "category": "gears",
+    "standard": "ISO 21771",
+    "material": "20MnCr5 Case-Hardened",
+    "summary": "Right-hand helical drive pinion sized for compact inline reducers with ground tooth flanks.",
+    "ports": ["shaft:10H7/m6", "mesh:15deg-RH", "shoulder:R0.8"],
+    "revision": 2,
+    "defaults": {
+      "module": 1.5,
+      "teeth": 18,
+      "boreMm": 10.0,
+      "thicknessMm": 18.0
+    }
+  },
+  {
+    "slug": "deep-groove-6204-2rs",
+    "title": "Deep-Groove Ball Bearing 6204-2RS",
+    "category": "bearings",
+    "standard": "ISO 15",
+    "material": "100Cr6 Bearing Steel",
+    "summary": "Double-lip sealed radial ball bearing with standard inner/outer datum seating tolerances.",
+    "ports": ["inner:20H7", "outer:47k6", "axial:14.0"],
+    "revision": 4,
+    "defaults": {
+      "module": 1.75,
+      "teeth": 25,
+      "boreMm": 20.0,
+      "thicknessMm": 14.0
+    }
+  },
+  {
+    "slug": "angular-contact-7205",
+    "title": "Angular Contact Spindle Bearing 7205",
+    "category": "bearings",
+    "standard": "ISO 15 / ABEC-7",
+    "material": "100Cr6 Bearing Steel",
+    "summary": "40 deg contact angle precision spindle bearing for combined radial and axial thrust loads.",
+    "ports": ["inner:25j5", "outer:52H6", "preload:DB"],
+    "revision": 2,
+    "defaults": {
+      "module": 2.0,
+      "teeth": 24,
+      "boreMm": 25.0,
+      "thicknessMm": 15.0
+    }
+  },
+  {
+    "slug": "nema23-l-bracket",
+    "title": "NEMA 23 Stepper L-Mount Bracket",
+    "category": "brackets",
+    "standard": "NEMA ICS 16",
+    "material": "6061-T6 Aluminum",
+    "summary": "Rigid sheet-and-gusset stepper mounting bracket with slotted belt-tension base holes.",
+    "ports": ["motor:NEMA23-4xM5", "pilot:38.1H8", "base:4xM6-slot"],
+    "revision": 2,
+    "sealId": "seal-bracket-legacy",
+    "defaults": {
+      "module": 2.5,
+      "teeth": 22,
+      "boreMm": 38.0,
+      "thicknessMm": 6.0
+    }
+  },
+  {
+    "slug": "gusset-corner-4040",
+    "title": "4040 Extrusion Gusset Corner Bracket",
+    "category": "brackets",
+    "standard": "EN 12020-2",
+    "material": "ADC12 Die-Cast Aluminum",
+    "summary": "Two-bolt right-angle corner gusset with anti-rotation alignment tabs for 8 mm T-slot rails.",
+    "ports": ["rail-a:T-slot-8", "rail-b:T-slot-8", "bolt:2xM8"],
+    "revision": 1,
+    "defaults": {
+      "module": 1.5,
+      "teeth": 20,
+      "boreMm": 8.5,
+      "thicknessMm": 8.0
+    }
+  },
+  {
+    "slug": "iso4762-m8x25-shcs",
+    "title": "Socket Head Cap Screw M8x25",
+    "category": "fasteners",
+    "standard": "ISO 4762 / DIN 912",
+    "material": "Class 12.9 Alloy Steel",
+    "summary": "High-tensile metric socket head cap screw with rolled coarse thread and knurled head.",
+    "ports": ["thread:M8x1.25-6g", "drive:HEX-6", "head:13.0"],
+    "revision": 5,
+    "defaults": {
+      "module": 1.0,
+      "teeth": 14,
+      "boreMm": 6.0,
+      "thicknessMm": 25.0
+    }
+  },
+  {
+    "slug": "din6885-key-6x6x20",
+    "title": "Parallel Feather Key 6x6x20 Form A",
+    "category": "fasteners",
+    "standard": "DIN 6885-A",
+    "material": "C45 Key Steel",
+    "summary": "Round-ended parallel shaft key matched to 17-22 mm shafts with N9 hub groove clearance.",
+    "ports": ["keyway:DIN6885-6N9", "shaft:17-22mm"],
+    "revision": 1,
+    "defaults": {
+      "module": 1.0,
+      "teeth": 16,
+      "boreMm": 6.0,
+      "thicknessMm": 20.0
+    }
+  },
+  {
+    "slug": "planetary-stage-4to1",
+    "title": "4:1 Planetary Gearbox Stage",
+    "category": "assemblies",
+    "standard": "ISO 9409-1-50",
+    "material": "42CrMo4 / 7075-T6 Carrier",
+    "summary": "Single-stage 3-planet epicyclic reduction block with sealed sun-planet mesh and ISO flange.",
+    "ports": ["input:NEMA23", "output:ISO9409-50", "mesh:ISO53-1.5m"],
+    "revision": 2,
+    "sealId": "seal-planet-4to1-01",
+    "defaults": {
+      "module": 1.5,
+      "teeth": 24,
+      "boreMm": 14.0,
+      "thicknessMm": 22.0
+    }
+  }
+]

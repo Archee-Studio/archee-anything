@@ -1,0 +1,94 @@
+[
+  {
+    "sealId": "seal-gear-m2z24-01",
+    "partSlug": "iso-spur-gear-m2-z24",
+    "partTitle": "ISO 53 Involute Spur Gear m2 z24",
+    "revision": 3,
+    "latestRevision": 3,
+    "merkleRoot": "sha256:8f4e2a91c0b3d712e45f9a6b8c1d0e3f2a4b6c8d9e0f1a2b3c4d5e6f7a8b9c0d",
+    "issuedAt": "2026-12-14T10:30:00Z",
+    "kid": "archee-seal-2026-q4",
+    "witnesses": [
+      {
+        "code": "ARC_DFM_001",
+        "label": "Root wall thickness >= 2.0 mm",
+        "status": "pass"
+      },
+      {
+        "code": "ARC_FIT_004",
+        "label": "Bore ISO 286 H7/k6 interference check",
+        "status": "pass"
+      },
+      {
+        "code": "ARC_GEO_019",
+        "label": "Contact ratio >= 1.20 at 20 deg pressure angle",
+        "status": "pass"
+      }
+    ],
+    "signature": "7cQAoWlMjLtpmHoWRY-8R3I7i54rd_xfyP7oVZ139ptSKak5p0XBDb3UIaWk2BbSVVviH1e0pEDJWb7QAZX-AQ"
+  },
+  {
+    "sealId": "seal-planet-4to1-01",
+    "partSlug": "planetary-stage-4to1",
+    "partTitle": "4:1 Planetary Gearbox Stage",
+    "revision": 2,
+    "latestRevision": 2,
+    "merkleRoot": "sha256:3c7d9e1a2b4f6081a9c5d3e7f1b2c4d6e8f0a1b3c5d7e9f2a4b6c8d0e1f3a5b7",
+    "issuedAt": "2026-12-14T14:15:00Z",
+    "kid": "archee-seal-2026-q4",
+    "witnesses": [
+      {
+        "code": "ARC_DFM_001",
+        "label": "Carrier web clearance >= 2.5 mm",
+        "status": "pass"
+      },
+      {
+        "code": "ARC_FIT_004",
+        "label": "ISO 9409-1-50-4-M6 flange datum runout",
+        "status": "pass"
+      },
+      {
+        "code": "ARC_PHY_008",
+        "label": "Bearing L10h >= 20000 hr at 1200 rpm",
+        "status": "pass"
+      }
+    ],
+    "signature": "uKMjl4oXLVFCEp4DXkzDTL_s0ozsfyUv8toXhE3woJv7NYdRaPkOidmJsL5Bsy3SRj2sRu0v0RN0DguLhRlWCw"
+  },
+  {
+    "sealId": "seal-gear-m2z24-00",
+    "partSlug": "iso-spur-gear-m2-z24",
+    "partTitle": "ISO 53 Involute Spur Gear m2 z24",
+    "revision": 1,
+    "latestRevision": 3,
+    "merkleRoot": "sha256:1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809",
+    "issuedAt": "2026-11-02T08:00:00Z",
+    "kid": "archee-seal-2026-q4",
+    "witnesses": [
+      {
+        "code": "ARC_DFM_001",
+        "label": "Root wall thickness >= 2.0 mm",
+        "status": "pass"
+      }
+    ],
+    "signature": "m3YAjKTA7MGUUfmP5UIjYFbhF7NU_16kR_-_QZLDJF6msWiGW_fzTMk-a00paRsxVkP7845Bb5rbSkAqP3EUBw"
+  },
+  {
+    "sealId": "seal-bracket-legacy",
+    "partSlug": "nema23-l-bracket",
+    "partTitle": "NEMA 23 Stepper L-Mount Bracket",
+    "revision": 1,
+    "latestRevision": 2,
+    "merkleRoot": "sha256:9b8a7c6d5e4f302110a9b8c7d6e5f4032190a8b7c6d5e4f302110a9b8c7d6e5f",
+    "issuedAt": "2025-06-10T12:00:00Z",
+    "kid": "archee-seal-2025-q2",
+    "witnesses": [
+      {
+        "code": "ARC_DFM_003",
+        "label": "Bend radius >= 1.5x sheet thickness",
+        "status": "pass"
+      }
+    ],
+    "signature": "1MoEbksOY-_40n2j_qmGDNQ17nclJixTjFExoCyNpNT-fk26h3WaBeM4ihR9SAhOiDH1YaY4nhbLQnG_9CNMDA"
+  }
+]
