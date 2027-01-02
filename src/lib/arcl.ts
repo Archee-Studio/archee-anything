@@ -138,31 +138,52 @@ export function generateArclSource(input: ArclSourceInput): string {
   return lines.join("\n");
 }
 
-function highlightLine(line: string): string {
+export interface ArclToken {
+  kind: "plain" | "str" | "num" | "kw" | "type";
+  text: string;
+}
+
+export function tokenizeArclLine(line: string): ArclToken[] {
   const tokenPattern = /"(?:\\.|[^"\\])*"|\b\d+(?:\.\d+)?\b|\b[a-zA-Z_][a-zA-Z0-9_]*\b/g;
-  let out = "";
+  const tokens: ArclToken[] = [];
   let cursor = 0;
 
   for (const match of line.matchAll(tokenPattern)) {
     const start = match.index ?? 0;
-    const token = match[0];
-    out += escapeHtml(line.slice(cursor, start));
-    if (token.startsWith('"')) {
-      out += `<span class="tok-str">${escapeHtml(token)}</span>`;
-    } else if (/^\d/.test(token)) {
-      out += `<span class="tok-num">${escapeHtml(token)}</span>`;
-    } else if (KEYWORDS.has(token)) {
-      out += `<span class="tok-kw">${escapeHtml(token)}</span>`;
-    } else if (TYPES.has(token)) {
-      out += `<span class="tok-type">${escapeHtml(token)}</span>`;
-    } else {
-      out += escapeHtml(token);
+    const text = match[0];
+    if (start > cursor) {
+      tokens.push({ kind: "plain", text: line.slice(cursor, start) });
     }
-    cursor = start + token.length;
+    if (text.startsWith('"')) {
+      tokens.push({ kind: "str", text });
+    } else if (/^\d/.test(text)) {
+      tokens.push({ kind: "num", text });
+    } else if (KEYWORDS.has(text)) {
+      tokens.push({ kind: "kw", text });
+    } else if (TYPES.has(text)) {
+      tokens.push({ kind: "type", text });
+    } else {
+      tokens.push({ kind: "plain", text });
+    }
+    cursor = start + text.length;
   }
 
-  out += escapeHtml(line.slice(cursor));
-  return out;
+  if (cursor < line.length) {
+    tokens.push({ kind: "plain", text: line.slice(cursor) });
+  }
+  return tokens;
+}
+
+function highlightLine(line: string): string {
+  return tokenizeArclLine(line)
+    .map((tok) => {
+      if (tok.kind === "str") return `<span class="tok-str">${escapeHtml(tok.text)}</span>`;
+      if (tok.kind === "num") return `<span class="tok-num">${escapeHtml(tok.text)}</span>`;
+      if (tok.kind === "kw") return `<span class="tok-kw">${escapeHtml(tok.text)}</span>`;
+      if (tok.kind === "type") return `<span class="tok-type">${escapeHtml(tok.text)}</span>`;
+      return escapeHtml(tok.text);
+    })
+    .join("");
 }
 
 export function renderArclCodeHtml(source: string): string {

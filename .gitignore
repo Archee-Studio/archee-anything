@@ -1,6 +1,10 @@
 node_modules
 dist
+out
+.next
 .wrangler
+next-env.d.ts
+*.tsbuildinfo
 .DS_Store
 *.log
 .env

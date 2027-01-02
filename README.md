@@ -6,7 +6,7 @@
 bun install && bun run dev
 ```
 
-Set `VITE_API_BASE` to point at your own API; by default both dev and production talk to `https://api.archee.studio` and fall back locally when offline.
+Set `NEXT_PUBLIC_API_BASE` (or `VITE_API_BASE`) to point at your own API; by default both dev and production talk to `https://api.archee.studio` and fall back locally when offline. Built with Next.js App Router (static export to `./dist`), React 19, TypeScript, and Bun.
 
 Open `/parts`, pick the ISO 53 spur gear, change the bore to match your shaft, and export STEP or DXF. Open `/sync` to pull `.arcl` files from a GitHub repository.
 

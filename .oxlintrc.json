@@ -19,5 +19,12 @@
     "no-unused-vars": "off",
     "eqeqeq": "error"
   },
-  "ignorePatterns": ["node_modules/**", "dist/**", ".wrangler/**"]
+  "ignorePatterns": [
+    "node_modules/**",
+    "dist/**",
+    "out/**",
+    ".next/**",
+    ".wrangler/**",
+    "next-env.d.ts"
+  ]
 }

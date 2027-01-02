@@ -1,5 +1,12 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 100,
-  "ignorePatterns": ["node_modules/**", "dist/**", ".wrangler/**"]
+  "ignorePatterns": [
+    "node_modules/**",
+    "dist/**",
+    "out/**",
+    ".next/**",
+    ".wrangler/**",
+    "next-env.d.ts"
+  ]
 }

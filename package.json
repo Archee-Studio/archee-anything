@@ -4,23 +4,29 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun --bun vite",
-    "build": "bun --bun vite build && bun scripts/prerender.mjs",
-    "preview": "bun --bun vite preview",
+    "dev": "bun --bun next dev --hostname 127.0.0.1 --port 4175",
+    "build": "bun --bun next build && bun scripts/r2-manifest.mjs",
+    "preview": "bunx --bun wrangler@4.165.0 dev",
     "test": "bun test",
     "typecheck": "tsrs --noEmit --fast --checkers 8 && tsrs --noEmit --fast -p tsconfig.worker.json",
     "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check"
   },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
   "devDependencies": {
     "@types/bun": "1.5.0",
     "@types/node": "^26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
     "tsrs": "7.1.0-rc.3",
-    "typescript": "7.0.2",
-    "vite": "8.4.2"
+    "typescript": "7.0.2"
   },
   "packageManager": "bun@1.5.0"
 }
